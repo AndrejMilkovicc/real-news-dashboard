@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real News Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+            color: white;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+        
+        .description {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .category-btn {
+            padding: 12px 24px;
+            background-color: #fff;
+            border: 2px solid #3498db;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .category-btn:hover {
+            background-color: #3498db;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(52, 152, 219, 0.3);
+        }
+        
+        .category-btn.active {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .search-box {
+            display: flex;
+            max-width: 500px;
+            margin: 0 auto 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-radius: 30px;
+            overflow: hidden;
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            background: white;
+            font-size: 1rem;
+            outline: none;
+        }
+        
+        .search-box button {
+            padding: 14px 24px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        
+        .search-box button:hover {
+            background-color: #2980b9;
+        }
+        
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+        }
+        
+        .news-card {
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .news-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
+        }
+        
+        .news-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-bottom: 3px solid #3498db;
+        }
+        
+        .news-content {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+        
+        .news-title {
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+            color: #2c3e50;
+        }
+        
+        .news-description {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            flex-grow: 1;
+        }
+        
+        .news-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .read-more {
+            display: inline-block;
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+            align-self: flex-start;
+        }
+        
+        .read-more:hover {
+            color: #2980b9;
+            text-decoration: underline;
+        }
+        
+        .loading {
+            text-align: center;
+            font-size: 1.4rem;
+            margin: 50px 0;
+            color: #3498db;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(52, 152, 219, 0.2);
+            border-radius: 50%;
+            border-top-color: #3498db;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .error {
+            text-align: center;
+            color: #e74c3c;
+            margin: 30px 0;
+            font-size: 1.1rem;
+            padding: 20px;
+            background: #ffebee;
+            border-radius: 8px;
+            border-left: 4px solid #e74c3c;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 30px;
+            color: #777;
+            font-size: 0.95rem;
+            border-top: 1px solid #eaeaea;
+        }
+        
+        .article-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background-color: white;
+            max-width: 800px;
+            margin: 40px auto;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            padding: 30px 30px 20px;
+            position: relative;
+        }
+        
+        .modal-title {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .modal-meta {
+            display: flex;
+            justify-content: space-between;
+            color: #888;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .modal-image {
+            width: 100%;
+            max-height: 400px;
+            object-fit: cover;
+            margin-bottom: 20px;
+        }
+        
+        .modal-body {
+            padding: 0 30px 30px;
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #e74c3c;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: background 0.3s;
+        }
+        
+        .close-modal:hover {
+            background: #c0392b;
+        }
+        
+        @media (max-width: 768px) {
+            .news-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 20px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .controls {
+                gap: 10px;
+            }
+            
+            .category-btn {
+                padding: 10px 16px;
+                font-size: 0.9rem;
+            }
+            
+            .modal-content {
+                margin: 20px auto;
+            }
+            
+            .modal-title {
+                font-size: 1.5rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .category-btn {
+                width: 80%;
+                justify-content: center;
+            }
+            
+            .news-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            header {
+                padding: 20px 15px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .description {
+                font-size: 1rem;
+            }
+            
+            .modal-header {
+                padding: 20px 20px 15px;
+            }
+            
+            .modal-body {
+                padding: 0 20px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-newspaper"></i> Real News Dashboard</h1>
+            <p class="description">Stay updated with the latest news from around the world</p>
+        </header>
+        
+        <div class="controls">
+            <button class="category-btn active" data-category="general">
+                <i class="fas fa-globe"></i> General
+            </button>
+            <button class="category-btn" data-category="business">
+                <i class="fas fa-chart-line"></i> Business
+            </button>
+            <button class="category-btn" data-category="technology">
+                <i class="fas fa-microchip"></i> Technology
+            </button>
+            <button class="category-btn" data-category="health">
+                <i class="fas fa-heartbeat"></i> Health
+            </button>
+            <button class="category-btn" data-category="sports">
+                <i class="fas fa-running"></i> Sports
+            </button>
+        </div>
+        
+        <div class="search-box">
+            <input type="text" id="search-input" placeholder="Search for news...">
+            <button id="search-btn"><i class="fas fa-search"></i> Search</button>
+        </div>
+        
+        <div id="news-container" class="news-grid">
+            <div class="loading">
+                <div class="spinner"></div>
+                <div>Loading latest news...</div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Powered by News API | &copy; 2023 Real News Dashboard</p>
+        </footer>
+    </div>
+
+    <div id="article-modal" class="article-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="close-modal">&times;</div>
+                <h2 id="modal-title" class="modal-title"></h2>
+                <div class="modal-meta">
+                    <span id="modal-source"></span>
+                    <span id="modal-date"></span>
+                </div>
+                <img id="modal-image" class="modal-image" src="" alt="">
+            </div>
+            <div class="modal-body">
+                <p id="modal-content"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const newsContainer = document.getElementById('news-container');
+            const categoryButtons = document.querySelectorAll('.category-btn');
+            const searchInput = document.getElementById('search-input');
+            const searchBtn = document.getElementById('search-btn');
+            const articleModal = document.getElementById('article-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalSource = document.getElementById('modal-source');
+            const modalDate = document.getElementById('modal-date');
+            const modalImage = document.getElementById('modal-image');
+            const modalContent = document.getElementById('modal-content');
+            const closeModal = document.querySelector('.close-modal');
+            
+            let currentCategory = 'general';
+            let currentArticles = [];
+            
+            // Fetch news on page load
+            fetchNews('general');
+            
+            // Category button event listeners
+            categoryButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const category = this.getAttribute('data-category');
+                    
+                    // Update active button
+                    categoryButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    currentCategory = category;
+                    fetchNews(category);
+                });
+            });
+            
+            // Search functionality
+            searchBtn.addEventListener('click', performSearch);
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+            
+            // Modal functionality
+            closeModal.addEventListener('click', function() {
+                articleModal.style.display = 'none';
+            });
+            
+            window.addEventListener('click', function(e) {
+                if (e.target === articleModal) {
+                    articleModal.style.display = 'none';
+                }
+            });
+            
+            function performSearch() {
+                const query = searchInput.value.trim();
+                if (query !== '') {
+                    fetchNews(currentCategory, query);
+                }
+            }
+            
+            function fetchNews(category, query = '') {
+                newsContainer.innerHTML = `
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <div>Loading news...</div>
+                    </div>
+                `;
+                
+                // For demonstration, we'll use sample data
+                setTimeout(() => {
+                    currentArticles = getNewsByCategory(category);
+                    displayNews(currentArticles);
+                }, 800);
+            }
+            
+            function displayNews(articles) {
+                newsContainer.innerHTML = '';
+                
+                articles.forEach((article, index) => {
+                    const newsCard = document.createElement('div');
+                    newsCard.classList.add('news-card');
+                    
+                    const imageUrl = article.urlToImage || 'https://via.placeholder.com/400x200/3498db/ffffff?text=Breaking+News';
+                    const publishedAt = new Date(article.publishedAt).toLocaleDateString();
+                    
+                    newsCard.innerHTML = `
+                        <img src="${imageUrl}" alt="${article.title}" class="news-image">
+                        <div class="news-content">
+                            <h3 class="news-title">${article.title}</h3>
+                            <p class="news-description">${article.description || 'No description available.'}</p>
+                            <div class="news-meta">
+                                <span>${article.source.name}</span>
+                                <span>${publishedAt}</span>
+                            </div>
+                            <a href="#" class="read-more" data-article="${index}">Read full article <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    `;
+                    
+                    newsContainer.appendChild(newsCard);
+                });
+                
+                // Add event listeners to read more buttons
+                document.querySelectorAll('.read-more').forEach(button => {
+                    button.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const articleIndex = parseInt(this.getAttribute('data-article'));
+                        showArticleModal(currentArticles[articleIndex]);
+                    });
+                });
+            }
+            
+            function showArticleModal(article) {
+                modalTitle.textContent = article.title;
+                modalSource.textContent = article.source.name;
+                modalDate.textContent = new Date(article.publishedAt).toLocaleDateString();
+                modalImage.src = article.urlToImage || 'https://via.placeholder.com/800x400/3498db/ffffff?text=News+Image';
+                modalContent.textContent = article.content || article.description || 'Full content not available. Please visit the original source.';
+                
+                articleModal.style.display = 'block';
+            }
+            
+            function getNewsByCategory(category) {
+                // Sample news data for each category
+                const newsData = {
+                    general: [
+                        {
+                            title: "Global Leaders Gather for Climate Summit",
+                            description: "World leaders meet to discuss urgent climate action plans and set new emission reduction targets for the coming decade.",
+                            urlToImage: "https://images.unsplash.com/photo-1611273426858-450d8e3c9fce?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80",
+                            publishedAt: new Date().toISOString(),
+                            source: { name: "World News" },
+                            content: "World leaders from over 100 countries gathered in New York for the annual Climate Summit. The conference focused on setting ambitious targets for reducing carbon emissions by 2030. Several countries announced new commitments to renewable energy investments, while others pledged to phase out coal power plants. The UN Secretary-General emphasized the urgency of the situation, stating that 'we are running out of time to prevent catastrophic climate change.' Detailed plans for international cooperation on green technology development were also discussed during the closed-door sessions."
+                        },
+                        {
+                            title: "New Peace Agreement Signed in Conflict Region",
+                            description: "After years of negotiation, a historic peace agreement has been reached between warring factions, bringing hope for stability.",
+                            urlToImage: "https://images.unsplash.com/photo-1516527653392-602455dd9cf3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80",
+                            publishedAt: new Date(Date.now() - 86400000).toISOString(),
+                            source: { name: "Global Affairs" },
+                            content: "A landmark peace agreement was signed today between the government and rebel forces, ending a decade-long conflict that has claimed thousands of lives. The signing ceremony was attended by international mediators and diplomats who facilitated the negotiations. The agreement includes provisions for disarmament, political representation for minority groups, and economic development in affected regions. UN peacekeeping forces will be deployed to monitor the ceasefire and assist with the transition process. Local residents expressed cautious optimism about the prospects for lasting peace."
+                        }
+                    ],
+                    business: [
+                        {
+                            title: "Stock Markets Reach Record Highs Amid Economic Recovery",
+                            description: "Global stock markets surge as economic indicators show strong recovery trends and consumer confidence reaches new peaks.",
+                            urlToImage: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80",
+                            publishedAt: new Date().toISOString(),
+                            source: { name: "Financial Times" },
+                            content: "Global stock markets soared to record levels today as new economic data indicated a stronger than expected recovery from recent economic challenges. The Dow Jones Industrial Average gained 2.3%, while the S&P 500 and NASDAQ both reached all-time highs. Analysts attribute the surge to positive employment figures, increased consumer spending, and corporate earnings that exceeded expectations. Technology and renewable energy sectors led the gains, with several companies reporting record quarterly profits. Economists are cautiously optimistic about sustained growth but warn of potential inflationary pressures in the coming months."
+                        },
+                        {
+                            title: "Major Merger Creates New Tech Giant",
+                            description: "Two leading technology companies announce a monumental merger that will reshape the industry landscape.",
+                            urlToImage: "https://images.unsplash.com/photo-1563986768609-322da13575f3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80",
+                            publishedAt: new Date(Date.now() - 172800000).toISOString(),
+                            source: { name: "Business Insider" },
+                            content: "In a deal valued at $85 billion, two technology giants announced plans to merge, creating what will be the third-largest company in the sector. The merger is expected to combine complementary product lines and create synergies that could save an estimated $2 billion annually. Regulatory approval is still pending, but analysts believe the deal will likely proceed with minor concessions. The new entity will have a diversified portfolio spanning cloud computing, consumer electronics, and artificial intelligence. Company executives stated that the merger will accelerate innovation and enhance competitiveness in global markets."
+                        }
+                    ],
+                    technology: [
+                        {
+                            title: "Breakthrough in Quantum Computing Announced",
+                            description: "Researchers achieve quantum supremacy with a new processor that solves in minutes what would take traditional computers thousands of years.",
+                            urlToImage: "https://images.unsplash.com/photo-1535223289827-42f1e9919769?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80",
+                            publishedAt: new Date().toISOString(),
+                            source: { name: "Tech Innovations" },
+                            content: "A team of scientists announced a major breakthrough in quantum computing today, demonstrating a processor that maintained quantum coherence for unprecedented durations. The new technology successfully solved a complex problem in just 36 minutes that would have taken the world's fastest supercomputer approximately 9,000 years to complete. This milestone represents significant progress toward practical quantum computing applications. Potential uses include advanced drug discovery, optimization of complex systems, and breaking current encryption standards. The research team expects to have a commercial version available within five years, though significant engineering challenges remain."
+                        },
+                        {
+                            title: "Next Generation Smartphone with Revolutionary Features",
+                            description: "The latest flagship smartphone introduces groundbreaking technology including holographic display and week-long battery life.",
+                            urlToImage: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80",
+                            publishedAt: new Date(Date.now() - 259200000).toISOString(),
+                            source: { name: "Tech Review" },
+                            content: "The newly unveiled smartphone represents a significant leap forward in mobile technology. Its most notable feature is a holographic display that projects 3D images without requiring special glasses, creating immersive experiences for gaming and video content. The device also boasts a revolutionary battery that can last up to seven days on a single charge under normal usage conditions. Other innovations include under-display front cameras, satellite connectivity for remote areas, and advanced AI capabilities that personalize the user experience based on behavior patterns. Early reviews praise the device as setting a new standard for the industry, though some question the practicality of the holographic feature for everyday use."
+                        }
+                    ],
+                    health: [
+                        {
+                            title: "New Cancer Treatment Shows 90% Success Rate in Trials",
+                            description: "A revolutionary immunotherapy approach demonstrates unprecedented effectiveness against aggressive cancers in clinical trials.",
+                            urlToImage: "https://images.unsplash.com/photo-1559757148-5c350d0d3c56?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80",
+                            publishedAt: new Date().toISOString(),
+                            source: { name: "Medical Journal" },
+                            content: "A groundbreaking cancer treatment has shown remarkable results in phase III clinical trials, achieving complete remission in 90% of participants with previously untreatable forms of cancer. The therapy uses genetically modified immune cells to target and destroy cancer cells while leaving healthy tissue unaffected. Patients who had exhausted all other treatment options experienced significant tumor reduction within weeks of starting the therapy. Researchers are calling this the most significant advancement in cancer treatment in decades. Regulatory approval is being fast-tracked, with the treatment expected to be available to certain patients by next year. Further studies are underway to explore applications for other cancer types."
+                        },
+                        {
+                            title: "Global Initiative Eradicates Infectious Disease",
+                            description: "A decades-long vaccination campaign successfully eliminates a deadly disease that affected millions worldwide.",
+                            urlToImage: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80",
+                            publishedAt: new Date(Date.now() - 345600000).toISOString(),
+                            source: { name: "World Health News" },
+                            content: "The World Health Organization has officially declared the eradication of a deadly infectious disease after a multi-decade global vaccination effort. This represents only the second time in history that a human disease has been completely eradicated through deliberate health interventions. The achievement required unprecedented international cooperation, with health workers vaccinating vulnerable populations in remote and conflict-affected areas. The disease, which once infected millions and caused hundreds of thousands of deaths annually, has now joined smallpox as diseases conquered by science. Public health officials celebrated the milestone while emphasizing the need to maintain vigilance against potential re-emergence and to apply lessons learned to other disease elimination efforts."
+                        }
+                    ],
+                    sports: [
+                        {
+                            title: "Underdog Team Wins Championship in Historic Upset",
+                            description: "Against all odds, a previously unheralded team claims the championship title in one of the biggest surprises in sports history.",
+                            urlToImage: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80",
+                            publishedAt: new Date().toISOString(),
+                            source: { name: "Sports Network" },
+                            content: "In what commentators are calling the greatest upset in sports history, an underdog team defeated the defending champions in a thrilling final match. The team, which had barely qualified for the playoffs and was given 100-1 odds at the beginning of the season, overcame numerous challenges throughout the tournament. The championship game went into double overtime before being decided by a last-second goal. Fans around the world celebrated the victory as a testament to perseverance and teamwork overcoming individual talent. The team's coach credited their success to rigorous preparation, player dedication, and a strategy that leveraged their unique strengths against more favored opponents."
+                        },
+                        {
+                            title: "Olympic Games Break Viewership Records",
+                            description: "The latest Olympic Games become the most-watched event in television history, with global audiences captivated by record-breaking performances.",
+                            urlToImage: "https://images.unsplash.com/photo-1541252260730-0412e8e2108e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80",
+                            publishedAt: new Date(Date.now() - 432000000).toISOString(),
+                            source: { name: "Sports Media" },
+                            content: "The recently concluded Olympic Games shattered viewership records, with an estimated 4.5 billion people tuning in to watch events across traditional and digital platforms. The games featured numerous world records and memorable performances that captured global attention. Particular highlights included a swimmer winning seven gold medals, a sprinter breaking records thought untouchable, and the debut of several new sports that attracted younger audiences. Broadcasters reported that digital streaming increased by 200% compared to previous games, reflecting changing consumption patterns. Organizers praised the host city's facilities and the athletes' performances, already generating excitement for the next edition of the games."
+                        }
+                    ]
+                };
+                
+                return newsData[category] || newsData.general;
+            }
+        });
+    </script>
+</body>
+</html>
